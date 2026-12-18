@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { stats, candidates } from '../data';
 import { SITE, withBase } from '../lib/site';
+import { breadcrumbLd } from '../lib/seo';
 import { escapeHtml } from '../lib/render';
 
 const sampleEntry = `{
@@ -31,6 +32,7 @@ const sampleEntry = `{
 ---
 <Base
   title="关于"
+  jsonLd={breadcrumbLd('关于', '/about/')}
   description="饥荒冷知录是什么、如何核对源码、如何新增词条，以及免责声明。"
   active="about"
 >

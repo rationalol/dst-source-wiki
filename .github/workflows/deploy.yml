@@ -33,6 +33,10 @@ jobs:
 
       - name: Build site
         run: npm run build
+        env:
+          # 可选：在仓库 Settings → Variables 里配置，构建时注入 google-site-verification / msvalidate.01 meta
+          PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          PUBLIC_BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION }}
         # astro.config.mjs 在 GITHUB_ACTIONS=true 时自动启用 base=/dst-source-wiki/
 
       - name: Upload Pages artifact

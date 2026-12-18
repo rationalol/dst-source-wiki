@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { candidates } from '../data';
 import { renderInline } from '../lib/render';
 import { withBase } from '../lib/site';
+import { breadcrumbLd } from '../lib/seo';
 
 const statusNote: Record<string, string> = {
   待考证: '看到了线索，但还没把上下游代码读完',
@@ -12,6 +13,7 @@ const statusNote: Record<string, string> = {
 ---
 <Base
   title="候选"
+  jsonLd={breadcrumbLd('候选', '/candidates/')}
   description="还停留在源码线索阶段、尚未写成正式词条的 DST 冷知识候选。"
   active="candidates"
 >

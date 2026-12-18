@@ -5,6 +5,7 @@ import { entries, entriesByDate, getEntry } from '../../data';
 import type { Entry } from '../../data';
 import { escapeHtml, renderInline, resolveHref } from '../../lib/render';
 import { SITE, withBase } from '../../lib/site';
+import { absoluteUrl, plainText } from '../../lib/seo';
 
 export function getStaticPaths() {
   return entriesByDate.map((entry, i) => ({
@@ -45,8 +46,52 @@ const prevInList = pos > 0 ? entries[pos - 1] : null;
 const nextInList = pos < entries.length - 1 ? entries[pos + 1] : null;
 // 归档顺序（新→旧）里的相邻项
 const archiveNeighbors = { newer: prev, older: next };
+
+const entryUrl = absoluteUrl(`/entry/${entry.id}/`);
+const metaDescription = `${plainText(entry.answer)} ${entry.teaser}`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: entry.short,
+    description: metaDescription,
+    inLanguage: 'zh-CN',
+    datePublished: entry.date,
+    dateModified: entry.date,
+    articleSection: entry.tags[0],
+    keywords: entry.tags.join(', '),
+    url: entryUrl,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': entryUrl },
+    image: absoluteUrl(SITE.ogImage.path),
+    isAccessibleForFree: true,
+    about: { '@type': 'VideoGame', name: "Don't Starve Together" },
+    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE.name,
+      url: SITE.url,
+      logo: { '@type': 'ImageObject', url: absoluteUrl(SITE.ogImage.path) },
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首页', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: '冷知识存档', item: absoluteUrl('/archive/') },
+      { '@type': 'ListItem', position: 3, name: entry.short, item: entryUrl },
+    ],
+  },
+];
 ---
-<Base title={entry.short} description={`${entry.answer} ${entry.teaser}`} active="archive">
+<Base
+  title={entry.short}
+  description={metaDescription}
+  active="archive"
+  type="article"
+  publishedTime={entry.date}
+  jsonLd={jsonLd}
+>
   <article>
     <header class="entry-head">
       <div class="wrap">

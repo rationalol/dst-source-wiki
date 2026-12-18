@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://rationalol.github.io/dst-source-wiki/sitemap-index.xml

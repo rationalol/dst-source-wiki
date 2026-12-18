@@ -2,12 +2,14 @@
 import Base from '../layouts/Base.astro';
 import { entries, entriesByDate, allTags, countByTag } from '../data';
 import { CATEGORIES, withBase } from '../lib/site';
+import { breadcrumbLd } from '../lib/seo';
 
 const tags = CATEGORIES.filter((c) => allTags.includes(c)).concat(allTags.filter((t) => !CATEGORIES.includes(t as never)));
 const noOf = (id: string) => entries.findIndex((e) => e.id === id) + 1;
 ---
 <Base
   title="存档"
+  jsonLd={breadcrumbLd('冷知识存档', '/archive/')}
   description="全部已核对的 DST 冷知识词条，可按分类筛选或搜索关键词。"
   active="archive"
 >

@@ -12,6 +12,8 @@ export function withBase(path: string): string {
 
 export const SITE = {
   name: '饥荒冷知录',
+  /** 线上正式地址（GitHub Pages 子路径） */
+  url: 'https://rationalol.github.io/dst-source-wiki/',
   tagline: '从 DST 脚本源码里挖出来的冷知识',
   description:
     '一个收集《饥荒：联机版》（Don\'t Starve Together）鲜为人知机制的百科：每一条冷知识都附有脚本源码坐标，逐行核对，可以自己复现。',
@@ -22,7 +24,15 @@ export const SITE = {
   founded: '2026-12-17',
   /** GitHub 仓库地址 */
   repoUrl: 'https://github.com/rationalol/dst-source-wiki',
+  /** 社交分享图（public/og.png，由 scripts/build-og.mjs 生成，1200×630） */
+  ogImage: { path: '/og.png', width: 1200, height: 630, alt: '饥荒冷知录 —— 从《饥荒：联机版》脚本源码里挖出来的冷知识' },
 } as const;
+
+/** 站点验证码（可选）：在 GitHub 仓库 Settings → Variables 里配置后自动注入 meta 标签 */
+export const VERIFICATION = {
+  google: import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION as string | undefined,
+  bing: import.meta.env.PUBLIC_BING_SITE_VERIFICATION as string | undefined,
+};
 
 /** 固定顺序的分类；词条的 tags[0] 即主分类 */
 export const CATEGORIES = ['隐藏属性', '生物', '角色', '物品', '烹饪', '世界', '战斗', '机制', '代码考古'] as const;
