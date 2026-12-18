@@ -1,0 +1,133 @@
+---
+import type { Entry } from '../data';
+import { renderQuestion, renderInline } from '../lib/render';
+
+interface Props {
+  initial: Entry[];
+  poolEntries: Entry[];
+}
+const { initial, poolEntries } = Astro.props;
+
+const total = poolEntries.length;
+const size = initial.length;
+
+const payload = poolEntries.map((e) => ({
+  id: e.id,
+  url: `/entry/${e.id}/`,
+  tag: e.tags[0] ?? '',
+  qHtml: renderQuestion(e.segments),
+  aHtml: renderInline(e.answer),
+}));
+
+const json = JSON.stringify(payload).replace(/</g, '\\u003c');
+
+const itemHTML = (e: (typeof payload)[number], i: number, animate = true) => `
+<li class="dyk-item${animate ? ' q-enter' : ''}" data-id="${e.id}"${animate ? ` style="animation-delay:${i * 55}ms"` : ''}>
+  <p class="q"><span class="q-mark" aria-hidden="true"></span><span class="q-body">${e.qHtml}<button class="q-toggle" type="button" aria-expanded="false"><span class="chev" aria-hidden="true">▾</span><span class="lbl">看答案</span></button></span></p>
+  <div class="a-box" hidden><div class="a-inner"><span class="a-seal" aria-hidden="true">答</span><p class="a-text">${e.aHtml}</p><a class="a-more" href="${e.url}">查看源码解析 →</a></div></div>
+</li>`;
+
+const payloadById = new Map(payload.map((p) => [p.id, p]));
+const initialHTML = initial
+  .map((e, i) => {
+    const p = payloadById.get(e.id);
+    return p ? itemHTML(p, i) : '';
+  })
+  .join('');
+---
+<section class="dyk-section" id="dyk" aria-labelledby="dyk-title">
+  <div class="wrap">
+    <div class="dyk-stack">
+      <article class="dyk-card">
+        <header class="dyk-head">
+          <h2 id="dyk-title"><span class="seal" aria-hidden="true">问</span>你知道吗？</h2>
+          <p class="dyk-meta" id="dyk-meta">本期 {size} 条 · 共 {total} 条 · 均经源码核对</p>
+        </header>
+
+        <ol class="dyk-list" id="dyk-list" data-size={size} aria-live="polite" set:html={initialHTML} />
+
+        <footer class="dyk-foot">
+          <p class="dyk-hint">点「看答案」就地揭晓 · 点高亮的关键词直达词条与源码坐标</p>
+          <nav class="dyk-controls" aria-label="你知道吗 操作">
+            <a href="/candidates/">候选</a>
+            <span class="sep" aria-hidden="true">·</span>
+            <a href="/archive/">存档</a>
+            <span class="sep" aria-hidden="true">·</span>
+            <button type="button" id="dyk-more" title="随机换一批没看过的冷知识"><span class="spin" aria-hidden="true">↻</span>更多新条目</button>
+          </nav>
+        </footer>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script id="dyk-data" type="application/json" set:html={json} />
+
+<script>
+  type PoolItem = { id: string; url: string; tag: string; qHtml: string; aHtml: string };
+
+  const list = document.getElementById('dyk-list');
+  const dataEl = document.getElementById('dyk-data');
+  const metaEl = document.getElementById('dyk-meta');
+  const moreBtn = document.getElementById('dyk-more');
+
+  if (list && dataEl && moreBtn) {
+    const pool = JSON.parse(dataEl.textContent || '[]') as PoolItem[];
+    const size = Number(list.dataset.size || 6);
+    const total = pool.length;
+    let current: string[] = Array.from(list.querySelectorAll<HTMLElement>('.dyk-item')).map(
+      (li) => li.dataset.id || '',
+    );
+    const seen = new Set<string>(current);
+    let batch = 0;
+
+    const shuffle = <T,>(arr: T[]): T[] => {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    };
+
+    const itemHTML = (e: PoolItem, i: number): string => `
+<li class="dyk-item q-enter" data-id="${e.id}" style="animation-delay:${i * 55}ms">
+  <p class="q"><span class="q-mark" aria-hidden="true"></span><span class="q-body">${e.qHtml}<button class="q-toggle" type="button" aria-expanded="false"><span class="chev" aria-hidden="true">▾</span><span class="lbl">看答案</span></button></span></p>
+  <div class="a-box" hidden><div class="a-inner"><span class="a-seal" aria-hidden="true">答</span><p class="a-text">${e.aHtml}</p><a class="a-more" href="${e.url}">查看源码解析 →</a></div></div>
+</li>`;
+
+    list.addEventListener('click', (ev) => {
+      const target = ev.target as HTMLElement | null;
+      const btn = target?.closest<HTMLButtonElement>('.q-toggle');
+      if (!btn) return;
+      const li = btn.closest<HTMLElement>('.dyk-item');
+      const box = li?.querySelector<HTMLElement>('.a-box');
+      if (!li || !box) return;
+      const open = li.classList.toggle('is-open');
+      box.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      const lbl = btn.querySelector<HTMLElement>('.lbl');
+      if (lbl) lbl.textContent = open ? '收起' : '看答案';
+    });
+
+    moreBtn.addEventListener('click', () => {
+      const avail = pool.filter((e) => !current.includes(e.id));
+      if (avail.length === 0) return;
+      let fresh = avail.filter((e) => !seen.has(e.id));
+      const need = Math.min(size, avail.length);
+      if (fresh.length < need) {
+        // 没看过的不够一批了：重置「已看」记录，但保留当前这一批不重复
+        seen.clear();
+        current.forEach((id) => seen.add(id));
+        fresh = avail.slice();
+      }
+      const picks = shuffle(fresh.slice()).slice(0, need);
+      picks.forEach((e) => seen.add(e.id));
+      current = picks.map((e) => e.id);
+      batch += 1;
+
+      list.innerHTML = picks.map((e, i) => itemHTML(e, i)).join('');
+      if (metaEl) metaEl.textContent = `换一批 ×${batch} · 本期 ${picks.length} 条 · 共 ${total} 条 · 均经源码核对`;
+      moreBtn.blur();
+    });
+  }
+</script>

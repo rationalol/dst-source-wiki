@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import DidYouKnow from '../components/DidYouKnow.astro';
+import EntryCard from '../components/EntryCard.astro';
+import { entries, entriesByDate, featuredEntries, countByTag, stats } from '../data';
+import { CATEGORIES, CATEGORY_BLURB, SITE } from '../lib/site';
+
+const size = Math.min(6, entries.length);
+const initial = [...featuredEntries, ...entries.filter((e) => !e.featured)].slice(0, size);
+const recent = entriesByDate.slice(0, 6);
+const categories = CATEGORIES.filter((c) => countByTag(c) > 0);
+
+const heroLines: { n: number; html: string; hl?: boolean }[] = [
+  { n: 510, html: `<span class="k">for</span> i = <span class="n">1</span>, container:GetNumSlots() <span class="k">do</span>` },
+  { n: 511, html: `    <span class="k">local</span> item = container:GetItemInSlot(i)` },
+  { n: 512, html: `    <span class="k">if</span> item == <span class="n">nil</span> <span class="k">then</span>` },
+  { n: 513, html: `        <span class="k">return</span> <span class="n">false</span>, <span class="n">false</span>` },
+  { n: 514, html: `    <span class="k">end</span>` },
+  { n: 515, html: `` },
+  { n: 516, html: `    canShadow = canShadow <span class="k">and</span> item.prefab == <span class="s">"nightmarefuel"</span>`, hl: true },
+  { n: 517, html: `    canSnow = canSnow <span class="k">and</span> item.prefab == <span class="s">"bluegem"</span>` },
+  { n: 518, html: `` },
+  { n: 519, html: `    <span class="k">if</span> <span class="k">not</span> (canShadow <span class="k">or</span> canSnow) <span class="k">then</span>` },
+];
+
+// 预先拼成整段 HTML：<pre> 里不能有模板缩进产生的空白
+const heroCodeHTML = heroLines
+  .map((l) =>
+    l.hl
+      ? `<span class="hl"><span class="ln">${l.n}</span>${l.html}</span>`
+      : `<span class="l"><span class="ln">${l.n}</span>${l.html}</span>`,
+  )
+  .join('');
+---
+<Base
+  home
+  active="home"
+  title={`${SITE.name} · 你知道吗？—— 从 DST 源码里挖出来的冷知识`}
+>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Don't Starve Together · 源码考据</p>
+        <h1>你知道吗<span class="accent">？</span></h1>
+        <p class="hero-lead">
+          每一道题的答案，都写在《饥荒：联机版》的脚本里。
+          我们把那些<strong>鲜有人知的机制、数值与开发者留下的痕迹</strong>逐行翻出来，
+          整理成一个个可以就地揭晓、也能点进源码坐标慢慢核对的小问题。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#dyk">翻一张冷知识 <span aria-hidden="true">↓</span></a>
+          <a class="btn btn-ghost" href="/archive/">浏览全部存档 <span aria-hidden="true">→</span></a>
+        </div>
+        <p class="hero-meta">
+          <span>已收录 <b>{stats.entries}</b> 条</span>
+          <span>核对 <b>{stats.sourceRefs}</b> 处源码</span>
+          <span>适配版本 <b>{SITE.gameVersion}</b></span>
+        </p>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-glyph">?</div>
+        <div class="code-card">
+          <div class="code-card-head">
+            <span class="code-dots"><i></i><i></i><i></i></span>
+            <span class="code-file">prefabs/chester.lua</span>
+            <span>· L510–519</span>
+          </div>
+          <pre set:html={heroCodeHTML}></pre>
+        </div>
+        <div class="code-stamp"><span class="dot"></span>线索 01 · <b>切斯特为什么没变身？</b></div>
+      </div>
+    </div>
+  </section>
+
+  <DidYouKnow initial={initial} poolEntries={entries} />
+
+  <section class="wrap" aria-label="站点数据">
+    <div class="stats-strip">
+      <div class="stat">
+        <div class="stat-num">{stats.entries}<small>条</small></div>
+        <div class="stat-label">已核对冷知识</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">{stats.sourceRefs}<small>处</small></div>
+        <div class="stat-label">源码坐标引用</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">{stats.sourceFiles}<small>份</small></div>
+        <div class="stat-label">涉及脚本文件</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">{SITE.gameVersion}</div>
+        <div class="stat-label">核对时的游戏版本（version.txt）</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="cat-title">
+    <div class="section-head">
+      <div>
+        <span class="kicker">Categories</span>
+        <h2 id="cat-title">按<em>分类</em>翻翻看</h2>
+      </div>
+      <a class="section-more" href="/archive/">全部存档 →</a>
+    </div>
+    <div class="cat-grid">
+      {categories.map((c) => (
+        <a class="cat-card" href={`/archive/?tag=${encodeURIComponent(c)}`}>
+          <span class="cat-name">{c}</span>
+          <span class="cat-count">{countByTag(c)} 条冷知识</span>
+          <span class="cat-blurb">{CATEGORY_BLURB[c] ?? ''}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="recent-title">
+    <div class="section-head">
+      <div>
+        <span class="kicker">Latest Entries</span>
+        <h2 id="recent-title">最近收录的<em>冷知识</em></h2>
+      </div>
+      <a class="section-more" href="/archive/">查看全部 {stats.entries} 条 →</a>
+    </div>
+    <div class="entry-grid">
+      {recent.map((entry, i) => (
+        <EntryCard entry={entry} index={i + 1} />
+      ))}
+    </div>
+  </section>
+</Base>

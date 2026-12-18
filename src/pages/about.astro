@@ -1,0 +1,148 @@
+---
+import Base from '../layouts/Base.astro';
+import { stats, candidates } from '../data';
+import { SITE } from '../lib/site';
+import { escapeHtml } from '../lib/render';
+
+const sampleEntry = `{
+  id: 'my-trivia',
+  segments: [
+    { text: '在 DST 里，' },
+    { text: '关键词', link: 'my-trivia' },
+    { text: '到底是怎么判定的？' },
+  ],
+  short: '在 DST 里，关键词到底是怎么判定的？',
+  answer: '一句话答案，可用 \`行内代码\` 与 **加粗**。',
+  teaser: '显示在卡片与详情页答案下方的摘要。',
+  tags: ['物品', '机制'],          // 第一个是主分类
+  date: '2026-12-17',
+  featured: false,                  // true 会优先出现在首页「你知道吗？」
+  blocks: [
+    { kind: 'p', text: '正文支持 \`code\`、**加粗**、[链接](/entry/luck/)。' },
+    { kind: 'code', file: 'prefabs/xxx.lua', lines: '10-12', code: '...' },
+    { kind: 'callout', title: '小提示', text: '……' },
+    { kind: 'table', head: ['列', '值'], rows: [['a', '1']] },
+  ],
+  sources: [
+    { file: 'prefabs/xxx.lua', lines: '10-12', note: '这段代码做了什么' },
+  ],
+  related: ['luck'],
+}`;
+---
+<Base
+  title="关于"
+  description="饥荒冷知录是什么、如何核对源码、如何新增词条，以及免责声明。"
+  active="about"
+>
+  <header class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="/">首页</a><span class="sep">/</span><span>关于</span>
+      </nav>
+      <h1>关于<em>本站</em></h1>
+      <p class="page-lead">
+        {SITE.name}是一个只做一件事的百科：把《饥荒：联机版》里那些「玩了几百小时也未必知道」的机制，从脚本源码里挖出来，写成可以就地揭晓的小问题，并附上你可以亲自核对的源码坐标。
+      </p>
+    </div>
+  </header>
+
+  <section class="wrap" aria-label="站点信息">
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="k">GAME VERSION</div>
+        <div class="v">{SITE.gameVersion}</div>
+        <div class="d">核对时本机 <code>version.txt</code> 的值。游戏更新后行号可能偏移，以代码内容为准。</div>
+      </div>
+      <div class="info-card">
+        <div class="k">SOURCE</div>
+        <div class="v"><code>scripts.zip</code></div>
+        <div class="d">解包自 <code>{SITE.bundle}</code>，共 4098 个 Lua 文件，解包到本地 <code>game-scripts/scripts/</code> 供逐行检索。</div>
+      </div>
+      <div class="info-card">
+        <div class="k">CONTENT</div>
+        <div class="v">{stats.entries} 条 · {stats.sourceRefs} 处</div>
+        <div class="d">已发布词条 {stats.entries} 条，引用源码坐标 {stats.sourceRefs} 处，覆盖 {stats.tags} 个分类；另有 {candidates.length} 条线索在「候选」里排队。</div>
+      </div>
+      <div class="info-card">
+        <div class="k">FONT</div>
+        <div class="v">Noto Serif SC</div>
+        <div class="d">页面标题与正文使用思源宋体（SIL OFL），构建前按站点实际用字做了子集化，只保留用到的字形。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap about-layout">
+    <div class="prose">
+      <h2 id="what">这是什么</h2>
+      <p>
+        很多 DST 的机制在玩家社区里以讹传讹，或者干脆没人注意。但这款游戏的逻辑几乎全部写在可读的 Lua 脚本里——阈值、概率、标签、注释，开发者留下了大量可以考据的细节。
+      </p>
+      <p>
+        首页的「你知道吗？」模仿百科的冷知识栏目：每题 1～3 个高亮关键词，点「看答案」可以就地揭晓，点关键词则进入词条详情页，看到完整解析、数值表、原始代码片段，以及每一项结论对应的 <code>file:line</code>。
+      </p>
+
+      <h2 id="verify">我们怎么核对一条冷知识</h2>
+      <div class="steps">
+        <div class="step"><b>定位实现。</b>从 <code>tuning.lua</code>、<code>constants.lua</code> 或词条相关的 prefab / component 入手，先找到真正执行判定的那段代码，而不是只看注释或字符串。</div>
+        <div class="step"><b>算清数值。</b>把常量代进去算一遍：<code>math.random(n)</code> 返回 1～n、<code>night_time = 60</code> 秒、<code>wilson_attack = 34</code> 这类换算全部显式写出来。</div>
+        <div class="step"><b>交叉验证。</b>同一条结论至少对照两处：定义处（tuning / constants）与使用处（prefab / component）；涉及回调的还要确认监听的事件名与调用时机。</div>
+        <div class="step"><b>标注坐标。</b>把结论依赖的文件与行号写进 <code>sources</code>，并写明「这段代码做了什么」。不确定或仅有旁证的内容，只进「候选」页。</div>
+      </div>
+
+      <h2 id="format">词条长什么样</h2>
+      <p>
+        每条冷知识是一个 <code>Entry</code> 对象，放在 <code>src/data/entries/</code> 下的四个文件之一：<code>world.ts</code>（生物与隐藏属性）、<code>characters.ts</code>（角色）、<code>items.ts</code>（物品与烹饪）、<code>mechanics.ts</code>（通用机制与狩猎系统）。核心字段：
+      </p>
+      <ul>
+        <li><code>segments</code>：首页问句，按段拆分；带 <code>link</code> 的段会被渲染成高亮关键词。</li>
+        <li><code>answer</code> / <code>teaser</code>：一句话答案与卡片摘要，支持 <code>`行内代码`</code>、<code>**加粗**</code> 与站内链接。</li>
+        <li><code>blocks</code>：详情页正文，支持段落、小标题、有序 / 无序列表、带文件名的代码块、提示卡与表格。</li>
+        <li><code>sources</code> / <code>related</code>：源码坐标与关联词条。</li>
+      </ul>
+
+      <h2 id="contribute">如何新增一条冷知识</h2>
+      <div class="steps">
+        <div class="step"><b>解包源码（只需一次）。</b>把本机 DST 的 <code>data/databundles/scripts.zip</code> 解压到 <code>game-scripts/scripts/</code>，之后就可以直接检索。</div>
+        <div class="step"><b>检索与核对。</b>例如在 <code>game-scripts/scripts/</code> 下搜索 <code>RABBITKING_</code> 或 <code>LuckFormulas</code>，按上面的四步核对，记下文件与行号。</div>
+        <div class="step"><b>写入数据文件。</b>在 <code>src/data/entries/</code> 对应文件的数组里追加一个 <code>Entry</code>；<code>featured: true</code> 的词条会优先进入首页默认的「你知道吗？」批次。</div>
+        <div class="step"><b>重新子集化字体并构建。</b>如果新词条引入了之前没用过的汉字，运行 <code>python scripts/build-fonts.py</code> 重建字体子集，然后 <code>npm run build</code> 检查。</div>
+      </div>
+      <div class="codeblock" style="margin-inline:0">
+        <div class="codeblock-cap">
+          <span class="file">src/data/entries/items.ts · 示例词条</span>
+          <span class="lines">TypeScript</span>
+        </div>
+        <pre><code set:html={escapeHtml(sampleEntry)}></code></pre>
+      </div>
+
+      <h2 id="local">本地开发</h2>
+      <ul>
+        <li>安装依赖：<code>npm install</code></li>
+        <li>本地预览：<code>npm run dev</code>（默认 <code>http://localhost:4321</code>）</li>
+        <li>构建静态站点：<code>npm run build</code>，产物在 <code>dist/</code>；<code>npm run preview</code> 可本地检查产物</li>
+        <li>重建字体子集：<code>python scripts/build-fonts.py</code>（需要 <code>fonttools</code> 与 <code>brotli</code>）</li>
+      </ul>
+      <p>
+        站点使用 Astro 静态输出，没有后端与运行时数据库；首页「更多新条目」、存档筛选与搜索都在浏览器端完成。
+      </p>
+
+      <h2 id="disclaimer">免责声明</h2>
+      <p>
+        本站是非官方粉丝项目，与 Klei Entertainment 无关。《饥荒：联机版》（Don't Starve Together）的名称、内容与素材版权归 Klei Entertainment 所有。站内引用的代码片段仅用于说明机制，版权归原作者所有。
+      </p>
+      <p>
+        所有结论基于版本 <code>{SITE.gameVersion}</code> 的本地脚本；游戏更新可能导致数值或行为变化。若你发现错误，请以源码为准——也欢迎指正。
+      </p>
+    </div>
+
+    <aside class="toc" aria-label="本页目录">
+      <h3>本页目录</h3>
+      <a href="#what">这是什么</a>
+      <a href="#verify">我们怎么核对</a>
+      <a href="#format">词条长什么样</a>
+      <a href="#contribute">如何新增一条</a>
+      <a href="#local">本地开发</a>
+      <a href="#disclaimer">免责声明</a>
+    </aside>
+  </div>
+</Base>

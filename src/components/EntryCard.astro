@@ -1,0 +1,21 @@
+---
+import type { Entry } from '../data';
+
+interface Props {
+  entry: Entry;
+  index?: number;
+}
+const { entry, index } = Astro.props;
+---
+<a class="ecard" href={`/entry/${entry.id}/`}>
+  <div class="ecard-top">
+    <span class="tag">{entry.tags[0]}</span>
+    {typeof index === 'number' && <span class="ecard-index">No.{String(index).padStart(2, '0')}</span>}
+  </div>
+  <div class="ecard-q">{entry.short}</div>
+  <p class="ecard-teaser">{entry.teaser}</p>
+  <div class="ecard-foot">
+    <span>揭晓答案与源码坐标</span>
+    <span class="arrow" aria-hidden="true">→</span>
+  </div>
+</a>

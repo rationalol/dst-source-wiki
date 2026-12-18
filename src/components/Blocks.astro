@@ -1,0 +1,62 @@
+---
+import type { Block } from '../data';
+import { renderInline } from '../lib/render';
+import { highlightLua } from '../lib/lua';
+
+interface Props {
+  blocks: Block[];
+}
+const { blocks } = Astro.props;
+---
+{blocks.map((b) => {
+  if (b.kind === 'h') {
+    return <h2>{b.text}</h2>;
+  }
+  if (b.kind === 'p') {
+    return <p set:html={renderInline(b.text)} />;
+  }
+  if (b.kind === 'list') {
+    return b.ordered
+      ? <ol>{b.items.map((item) => <li set:html={renderInline(item)} />)}</ol>
+      : <ul>{b.items.map((item) => <li set:html={renderInline(item)} />)}</ul>;
+  }
+  if (b.kind === 'code') {
+    return (
+      <figure class="codeblock" style="margin-inline:0">
+        <figcaption class="codeblock-cap">
+          <span class="file">{b.file ?? 'lua'}</span>
+          <span class="lines">{b.lines ? `L${b.lines}` : ''}{b.caption ? ` · ${b.caption}` : ''}</span>
+        </figcaption>
+        <pre><code set:html={highlightLua(b.code)} /></pre>
+      </figure>
+    );
+  }
+  if (b.kind === 'callout') {
+    return (
+      <aside class="callout">
+        {b.title && <span class="callout-title">{b.title}</span>}
+        <span set:html={renderInline(b.text)} />
+      </aside>
+    );
+  }
+  if (b.kind === 'table') {
+    return (
+      <Fragment>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>{b.head.map((h) => <th scope="col">{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {b.rows.map((row) => (
+                <tr>{row.map((cell, ci) => <td data-label={b.head[ci] ?? ''} set:html={renderInline(cell)} />)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {b.note && <p class="table-note" set:html={renderInline(b.note)} />}
+      </Fragment>
+    );
+  }
+  return null;
+})}

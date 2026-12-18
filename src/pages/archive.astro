@@ -1,0 +1,137 @@
+---
+import Base from '../layouts/Base.astro';
+import { entries, entriesByDate, allTags, countByTag } from '../data';
+import { CATEGORIES } from '../lib/site';
+
+const tags = CATEGORIES.filter((c) => allTags.includes(c)).concat(allTags.filter((t) => !CATEGORIES.includes(t as never)));
+const noOf = (id: string) => entries.findIndex((e) => e.id === id) + 1;
+---
+<Base
+  title="存档"
+  description="全部已核对的 DST 冷知识词条，可按分类筛选或搜索关键词。"
+  active="archive"
+>
+  <header class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="/">首页</a><span class="sep">/</span><span>存档</span>
+      </nav>
+      <h1>冷知识<em>存档</em></h1>
+      <p class="page-lead">
+        目前收录 {entries.length} 条经过源码核对的冷知识。可以按分类筛选，或直接搜索生物、物品、数字与文件名。
+      </p>
+
+      <div class="archive-tools">
+        <label class="search-box">
+          <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">搜索词条</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path>
+          </svg>
+          <input id="archive-search" type="search" placeholder="搜索：格罗姆、幸运值、chester.lua……" autocomplete="off" />
+        </label>
+        <div class="filter-chips" role="group" aria-label="按分类筛选">
+          <button class="chip" type="button" data-filter="全部" aria-pressed="true">全部<span class="n">{entries.length}</span></button>
+          {tags.map((t) => (
+            <button class="chip" type="button" data-filter={t} aria-pressed="false">{t}<span class="n">{countByTag(t)}</span></button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="wrap" style="padding-top:14px" aria-label="词条列表">
+    <p class="archive-status" id="archive-status" aria-live="polite">显示 <b>{entries.length}</b> / {entries.length} 条</p>
+
+    <div class="entry-grid archive-grid" id="archive-grid">
+      {entriesByDate.map((e) => (
+        <a
+          class="ecard archive-card"
+          href={`/entry/${e.id}/`}
+          data-tags={e.tags.join('|')}
+          data-search={`${e.short} ${e.answer} ${e.teaser} ${e.tags.join(' ')} ${e.id}`.toLowerCase()}
+        >
+          <div class="ecard-top">
+            <span class="tag">{e.tags[0]}</span>
+            <span class="ecard-index">No.{String(noOf(e.id)).padStart(2, '0')} · {e.date}</span>
+          </div>
+          <div class="ecard-q">{e.short}</div>
+          <p class="ecard-teaser">{e.teaser}</p>
+          <div class="ecard-foot">
+            <span>{e.tags.slice(1).join(' / ') || '源码词条'}</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <div class="archive-empty" id="archive-empty" hidden>
+      没有找到符合条件的词条——换个关键词，或者<button type="button" class="kw" id="archive-reset" style="border:0;background:none;padding:0;cursor:pointer">清空筛选</button>。
+    </div>
+  </section>
+</Base>
+
+<script>
+  const grid = document.getElementById('archive-grid');
+  const input = document.getElementById('archive-search') as HTMLInputElement | null;
+  const statusEl = document.getElementById('archive-status');
+  const emptyEl = document.getElementById('archive-empty');
+  const resetBtn = document.getElementById('archive-reset');
+
+  if (grid && input && statusEl && emptyEl) {
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.archive-card'));
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.chip'));
+    let activeTag = '全部';
+    let query = '';
+
+    const fromUrl = new URLSearchParams(location.search).get('tag');
+    if (fromUrl && chips.some((c) => c.dataset.filter === fromUrl)) activeTag = fromUrl;
+
+    const apply = () => {
+      let shown = 0;
+      for (const card of cards) {
+        const tags = (card.dataset.tags || '').split('|');
+        const haystack = card.dataset.search || '';
+        const ok = (activeTag === '全部' || tags.includes(activeTag)) && (!query || haystack.includes(query));
+        card.hidden = !ok;
+        if (ok) shown += 1;
+      }
+      const bits: string[] = [];
+      if (activeTag !== '全部') bits.push(`分类「${activeTag}」`);
+      if (query) bits.push(`关键词「${input.value.trim()}」`);
+      statusEl.innerHTML = `${bits.length ? `筛选：${bits.join(' + ')} · ` : ''}显示 <b>${shown}</b> / ${cards.length} 条`;
+      emptyEl.hidden = shown > 0;
+      for (const chip of chips) {
+        chip.setAttribute('aria-pressed', String(chip.dataset.filter === activeTag));
+      }
+    };
+
+    const syncUrl = () => {
+      const url = new URL(location.href);
+      if (activeTag === '全部') url.searchParams.delete('tag');
+      else url.searchParams.set('tag', activeTag);
+      history.replaceState(null, '', url);
+    };
+
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        activeTag = chip.dataset.filter || '全部';
+        apply();
+        syncUrl();
+      });
+    }
+    input.addEventListener('input', () => {
+      query = input.value.trim().toLowerCase();
+      apply();
+    });
+    resetBtn?.addEventListener('click', () => {
+      activeTag = '全部';
+      query = '';
+      input.value = '';
+      apply();
+      syncUrl();
+      input.focus();
+    });
+
+    apply();
+  }
+</script>

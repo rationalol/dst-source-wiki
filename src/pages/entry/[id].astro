@@ -1,0 +1,161 @@
+---
+import Base from '../../layouts/Base.astro';
+import Blocks from '../../components/Blocks.astro';
+import { entries, entriesByDate, getEntry } from '../../data';
+import type { Entry } from '../../data';
+import { escapeHtml, renderInline, resolveHref } from '../../lib/render';
+import { SITE } from '../../lib/site';
+
+export function getStaticPaths() {
+  return entriesByDate.map((entry, i) => ({
+    params: { id: entry.id },
+    props: {
+      entry,
+      no: entries.findIndex((e) => e.id === entry.id) + 1,
+      prev: entriesByDate[i - 1] ?? null,
+      next: entriesByDate[i + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  entry: Entry;
+  no: number;
+  prev: Entry | null;
+  next: Entry | null;
+}
+
+const { entry, no, prev, next } = Astro.props;
+
+// 详情页里，指向当前词条自身的词在问句中只高亮、不再重复跳转；指向别的词条照常可点
+const questionHTML = entry.segments
+  .map((seg) => {
+    if (!seg.link) return escapeHtml(seg.text);
+    const href = resolveHref(seg.link);
+    return href === `/entry/${entry.id}/`
+      ? `<span class="kw">${escapeHtml(seg.text)}</span>`
+      : `<a class="kw" href="${href}">${escapeHtml(seg.text)}</a>`;
+  })
+  .join('');
+
+const related = (entry.related ?? []).map((id) => getEntry(id));
+const listOrder = entries.map((e) => e.id);
+const pos = listOrder.indexOf(entry.id);
+const prevInList = pos > 0 ? entries[pos - 1] : null;
+const nextInList = pos < entries.length - 1 ? entries[pos + 1] : null;
+// 归档顺序（新→旧）里的相邻项
+const archiveNeighbors = { newer: prev, older: next };
+---
+<Base title={entry.short} description={`${entry.answer} ${entry.teaser}`} active="archive">
+  <article>
+    <header class="entry-head">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="面包屑">
+          <a href="/">首页</a>
+          <span class="sep">/</span>
+          <a href="/archive/">存档</a>
+          <span class="sep">/</span>
+          <a href={`/archive/?tag=${encodeURIComponent(entry.tags[0])}`}>{entry.tags[0]}</a>
+          <span class="sep">/</span>
+          <span>词条</span>
+        </nav>
+
+        <div class="entry-tags">
+          {entry.tags.map((t) => (
+            <a class="tag" href={`/archive/?tag=${encodeURIComponent(t)}`}>{t}</a>
+          ))}
+          <span class="entry-num">NO.{String(no).padStart(2, '0')} · 收录于 {entry.date}</span>
+        </div>
+
+        <h1 class="entry-q" set:html={questionHTML} />
+
+        <div class="answer-card">
+          <div class="answer-seal" aria-hidden="true">答</div>
+          <div>
+            <div class="answer-label">Answer · 一句话答案</div>
+            <p class="answer-text" set:html={renderInline(entry.answer)} />
+          </div>
+          <p class="answer-teaser">{entry.teaser}</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap entry-layout">
+      <div class="prose">
+        <Blocks blocks={entry.blocks} />
+      </div>
+
+      <aside class="entry-aside" aria-label="词条信息">
+        <section class="aside-card">
+          <h3>源码坐标 <span>scripts/…</span></h3>
+          <ul class="src-list">
+            {entry.sources.map((s) => (
+              <li class="src-item">
+                <span class="src-loc">{s.file}{s.lines && <b>:{s.lines}</b>}</span>
+                <span class="src-note">{s.note}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="aside-card">
+          <h3>档案信息</h3>
+          <div class="aside-meta">
+            <div><span>主分类</span><b>{entry.tags[0]}</b></div>
+            <div><span>收录日期</span><b>{entry.date}</b></div>
+            <div><span>核对版本</span><span class="mono">{SITE.gameVersion}</span></div>
+            <div><span>源码引用</span><b>{entry.sources.length} 处</b></div>
+          </div>
+          <p class="aside-tip" style="margin-top:12px">
+            路径相对解包后的 <code>scripts/</code> 目录，行号以版本 {SITE.gameVersion} 为准；游戏更新后可能有偏移，以代码内容为准。
+          </p>
+        </section>
+      </aside>
+    </div>
+  </article>
+
+  <section class="wrap entry-related" aria-labelledby="rel-title">
+    {related.length > 0 && (
+      <Fragment>
+        <h2 id="rel-title">顺藤摸瓜</h2>
+        <div class="related-grid">
+          {related.map((r) => (
+            <a class="related-card" href={`/entry/${r.id}/`}>
+              <span class="r-tag">{r.tags[0]}</span>
+              <span class="r-q">{r.short}</span>
+            </a>
+          ))}
+        </div>
+      </Fragment>
+    )}
+
+    <nav class="pager" aria-label="相邻词条">
+      {archiveNeighbors.newer ? (
+        <a href={`/entry/${archiveNeighbors.newer.id}/`}>
+          <span class="p-dir">← 更新一条</span>
+          <span class="p-title">{archiveNeighbors.newer.short}</span>
+        </a>
+      ) : prevInList ? (
+        <a href={`/entry/${prevInList.id}/`}>
+          <span class="p-dir">← 上一条</span>
+          <span class="p-title">{prevInList.short}</span>
+        </a>
+      ) : (
+        <span class="p-empty"></span>
+      )}
+      {archiveNeighbors.older ? (
+        <a class="next" href={`/entry/${archiveNeighbors.older.id}/`}>
+          <span class="p-dir">更早一条 →</span>
+          <span class="p-title">{archiveNeighbors.older.short}</span>
+        </a>
+      ) : nextInList ? (
+        <a class="next" href={`/entry/${nextInList.id}/`}>
+          <span class="p-dir">下一条 →</span>
+          <span class="p-title">{nextInList.short}</span>
+        </a>
+      ) : (
+        <span class="p-empty"></span>
+      )}
+    </nav>
+  </section>
+</Base>

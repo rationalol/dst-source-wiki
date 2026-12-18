@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+# 由本机 DST 安装目录解包出的游戏脚本，仅用于源码核对，体积较大不入库
+game-scripts/
+# 本地截图 / 临时产物
+.shots/
+*.log
