@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import DidYouKnow from '../components/DidYouKnow.astro';
 import EntryCard from '../components/EntryCard.astro';
 import { entries, entriesByDate, featuredEntries, countByTag, stats } from '../data';
-import { CATEGORIES, CATEGORY_BLURB, SITE } from '../lib/site';
+import { CATEGORIES, CATEGORY_BLURB, SITE, withBase } from '../lib/site';
 
 const size = Math.min(6, entries.length);
 const initial = [...featuredEntries, ...entries.filter((e) => !e.featured)].slice(0, size);
@@ -49,7 +49,7 @@ const heroCodeHTML = heroLines
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#dyk">翻一张冷知识 <span aria-hidden="true">↓</span></a>
-          <a class="btn btn-ghost" href="/archive/">浏览全部存档 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href={withBase('/archive/')}>浏览全部存档 <span aria-hidden="true">→</span></a>
         </div>
         <p class="hero-meta">
           <span>已收录 <b>{stats.entries}</b> 条</span>
@@ -102,11 +102,11 @@ const heroCodeHTML = heroLines
         <span class="kicker">Categories</span>
         <h2 id="cat-title">按<em>分类</em>翻翻看</h2>
       </div>
-      <a class="section-more" href="/archive/">全部存档 →</a>
+      <a class="section-more" href={withBase('/archive/')}>全部存档 →</a>
     </div>
     <div class="cat-grid">
       {categories.map((c) => (
-        <a class="cat-card" href={`/archive/?tag=${encodeURIComponent(c)}`}>
+        <a class="cat-card" href={withBase(`/archive/?tag=${encodeURIComponent(c)}`)}>
           <span class="cat-name">{c}</span>
           <span class="cat-count">{countByTag(c)} 条冷知识</span>
           <span class="cat-blurb">{CATEGORY_BLURB[c] ?? ''}</span>
@@ -121,7 +121,7 @@ const heroCodeHTML = heroLines
         <span class="kicker">Latest Entries</span>
         <h2 id="recent-title">最近收录的<em>冷知识</em></h2>
       </div>
-      <a class="section-more" href="/archive/">查看全部 {stats.entries} 条 →</a>
+      <a class="section-more" href={withBase('/archive/')}>查看全部 {stats.entries} 条 →</a>
     </div>
     <div class="entry-grid">
       {recent.map((entry, i) => (

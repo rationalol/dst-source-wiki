@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { candidates } from '../data';
 import { renderInline } from '../lib/render';
+import { withBase } from '../lib/site';
 
 const statusNote: Record<string, string> = {
   待考证: '看到了线索，但还没把上下游代码读完',
@@ -17,11 +18,11 @@ const statusNote: Record<string, string> = {
   <header class="page-head">
     <div class="wrap">
       <nav class="crumbs" aria-label="面包屑">
-        <a href="/">首页</a><span class="sep">/</span><span>候选</span>
+        <a href={withBase('/')}>首页</a><span class="sep">/</span><span>候选</span>
       </nav>
       <h1>候选题<em>线索</em></h1>
       <p class="page-lead">
-        这里放的是读源码时撞见、但还没来得及逐行核对完的线索。它们不会出现在首页的「你知道吗？」里——只有核对完、写清源码坐标之后，才会转入<a href="/archive/">存档</a>。
+        这里放的是读源码时撞见、但还没来得及逐行核对完的线索。它们不会出现在首页的「你知道吗？」里——只有核对完、写清源码坐标之后，才会转入<a href={withBase('/archive/')}>存档</a>。
       </p>
 
       <div class="notice">
@@ -57,7 +58,7 @@ const statusNote: Record<string, string> = {
     <div class="notice" style="margin-top:28px">
       <span class="n-mark" aria-hidden="true">+</span>
       <div>
-        想自己挖一条？流程见<a href="/about/#contribute">关于页 · 如何新增一条冷知识</a>：先在 <code>game-scripts/scripts/</code> 里定位实现，
+        想自己挖一条？流程见<a href={withBase('/about/#contribute')}>关于页 · 如何新增一条冷知识</a>：先在 <code>game-scripts/scripts/</code> 里定位实现，
         再把问句、答案、解析与 <code>file:line</code> 坐标写进 <code>src/data/entries/</code> 对应的数据文件。
       </div>
     </div>

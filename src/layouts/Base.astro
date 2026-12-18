@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import BrandMark from '../components/BrandMark.astro';
-import { SITE } from '../lib/site';
+import { SITE, withBase } from '../lib/site';
 import { stats } from '../data';
 
 interface Props {
@@ -15,10 +15,10 @@ interface Props {
 const { title, description = SITE.description, active, home = false } = Astro.props;
 const fullTitle = home ? title : `${title} · ${SITE.name}`;
 const nav: { key: NonNullable<Props['active']>; label: string; href: string }[] = [
-  { key: 'home', label: '首页', href: '/' },
-  { key: 'archive', label: '存档', href: '/archive/' },
-  { key: 'candidates', label: '候选', href: '/candidates/' },
-  { key: 'about', label: '关于', href: '/about/' },
+  { key: 'home', label: '首页', href: withBase('/') },
+  { key: 'archive', label: '存档', href: withBase('/archive/') },
+  { key: 'candidates', label: '候选', href: withBase('/candidates/') },
+  { key: 'about', label: '关于', href: withBase('/about/') },
 ];
 ---
 <!doctype html>
@@ -33,14 +33,14 @@ const nav: { key: NonNullable<Props['active']>; label: string; href: string }[] 
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
   </head>
   <body>
     <a class="skip-link" href="#main">跳到正文</a>
 
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/" aria-label={`${SITE.name} 首页`}>
+        <a class="brand" href={withBase('/')} aria-label={`${SITE.name} 首页`}>
           <span class="brand-mark"><BrandMark size={22} /></span>
           <span>
             <span class="brand-name">{SITE.name}</span>
@@ -74,10 +74,10 @@ const nav: { key: NonNullable<Props['active']>; label: string; href: string }[] 
         </div>
         <div>
           <div class="footer-links">
-            <a href="/">首页</a>
-            <a href="/archive/">存档</a>
-            <a href="/candidates/">候选</a>
-            <a href="/about/">关于与校对方法</a>
+            <a href={withBase('/')}>首页</a>
+            <a href={withBase('/archive/')}>存档</a>
+            <a href={withBase('/candidates/')}>候选</a>
+            <a href={withBase('/about/')}>关于与校对方法</a>
           </div>
         </div>
       </div>

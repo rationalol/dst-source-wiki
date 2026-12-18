@@ -92,6 +92,15 @@ python scripts/build-fonts.py
 
 （字体脚本需要 `pip install fonttools brotli`。若跳过这一步，未包含在子集中的生僻字会回退到系统宋体，不影响功能。）
 
+## 部署（GitHub Pages）
+
+推送到 `main` 分支后，`.github/workflows/deploy.yml` 会自动 `npm ci && npm run build` 并发布到 GitHub Pages：
+
+- 线上地址：<https://rationalol.github.io/dst-source-wiki/>
+- GitHub Pages 项目站点挂在 `/dst-source-wiki/` 子路径下：`astro.config.mjs` 在 CI（`GITHUB_ACTIONS=true`）里自动设置 `base`，本地开发 / 预览仍保持根路径 `http://localhost:4321`。
+- 页面与数据里的站内绝对路径（`href="/archive/"`、Markdown 链接 `[文本](/entry/xxx/)` 等）必须包一层 `withBase()`（`src/lib/site.ts`），由它按 `import.meta.env.BASE_URL` 补上子路径；字体等 `public/` 资源在 CSS 里写 `/fonts/…`，Vite 构建时会自动加 `base`。
+- 想在本地验证线上子路径效果：PowerShell 里设 `$env:GITHUB_ACTIONS="true"; npm run build`，然后 `npm run preview` 打开 <http://localhost:4321/dst-source-wiki/>（验证完可 `Remove-Item Env:GITHUB_ACTIONS` 恢复）。
+
 ## 新增一条冷知识
 
 1. 在 `game-scripts/scripts/` 里定位实现（先看 `tuning.lua` / `constants.lua` 的定义，再对照 prefab / component 的使用处）。

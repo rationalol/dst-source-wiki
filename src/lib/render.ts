@@ -1,4 +1,5 @@
 import type { Segment } from '../data/types';
+import { withBase } from './site';
 
 export function escapeHtml(input: string): string {
   return input
@@ -9,8 +10,9 @@ export function escapeHtml(input: string): string {
 }
 
 export function resolveHref(link: string): string {
-  if (link.startsWith('/') || link.startsWith('#')) return link;
-  return `/entry/${link}/`;
+  if (link.startsWith('#')) return link;
+  if (link.startsWith('/')) return withBase(link);
+  return withBase(`/entry/${link}/`);
 }
 
 /**
@@ -27,7 +29,11 @@ export function renderInline(src: string): string {
 
   s = escapeHtml(s);
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text: string, href: string) => {
-    const safeHref = href.startsWith('/') || href.startsWith('#') || href.startsWith('https://') ? href : '#';
+    const safeHref = href.startsWith('/')
+      ? withBase(href)
+      : href.startsWith('#') || href.startsWith('https://')
+        ? href
+        : '#';
     return `<a href="${safeHref}">${text}</a>`;
   });
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');

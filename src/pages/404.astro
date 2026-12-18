@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/site';
 ---
 <Base title="404 · 页面走失了" description="这个页面不在档案里。">
   <section class="wrap" style="padding: 110px 0 40px; text-align:center">
@@ -9,8 +10,8 @@ import Base from '../layouts/Base.astro';
       你要找的页面不在档案里——可能从未存在，也可能已经被暗影吞掉了。别站在黑暗里太久，查理可不会等你。
     </p>
     <div class="hero-actions" style="justify-content:center; margin-top:32px">
-      <a class="btn btn-primary" href="/">回到首页</a>
-      <a class="btn btn-ghost" href="/archive/">翻翻存档</a>
+      <a class="btn btn-primary" href={withBase('/')}>回到首页</a>
+      <a class="btn btn-ghost" href={withBase('/archive/')}>翻翻存档</a>
     </div>
   </section>
 </Base>

@@ -1,6 +1,7 @@
 ---
 import type { Entry } from '../data';
 import { renderQuestion, renderInline } from '../lib/render';
+import { withBase } from '../lib/site';
 
 interface Props {
   initial: Entry[];
@@ -13,7 +14,7 @@ const size = initial.length;
 
 const payload = poolEntries.map((e) => ({
   id: e.id,
-  url: `/entry/${e.id}/`,
+  url: withBase(`/entry/${e.id}/`),
   tag: e.tags[0] ?? '',
   qHtml: renderQuestion(e.segments),
   aHtml: renderInline(e.answer),
@@ -49,9 +50,9 @@ const initialHTML = initial
         <footer class="dyk-foot">
           <p class="dyk-hint">点「看答案」就地揭晓 · 点高亮的关键词直达词条与源码坐标</p>
           <nav class="dyk-controls" aria-label="你知道吗 操作">
-            <a href="/candidates/">候选</a>
+            <a href={withBase('/candidates/')}>候选</a>
             <span class="sep" aria-hidden="true">·</span>
-            <a href="/archive/">存档</a>
+            <a href={withBase('/archive/')}>存档</a>
             <span class="sep" aria-hidden="true">·</span>
             <button type="button" id="dyk-more" title="随机换一批没看过的冷知识"><span class="spin" aria-hidden="true">↻</span>更多新条目</button>
           </nav>

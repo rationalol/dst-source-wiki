@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { stats, candidates } from '../data';
-import { SITE } from '../lib/site';
+import { SITE, withBase } from '../lib/site';
 import { escapeHtml } from '../lib/render';
 
 const sampleEntry = `{
@@ -37,7 +37,7 @@ const sampleEntry = `{
   <header class="page-head">
     <div class="wrap">
       <nav class="crumbs" aria-label="面包屑">
-        <a href="/">首页</a><span class="sep">/</span><span>关于</span>
+        <a href={withBase('/')}>首页</a><span class="sep">/</span><span>关于</span>
       </nav>
       <h1>关于<em>本站</em></h1>
       <p class="page-lead">

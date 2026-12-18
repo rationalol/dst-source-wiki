@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { entries, entriesByDate, allTags, countByTag } from '../data';
-import { CATEGORIES } from '../lib/site';
+import { CATEGORIES, withBase } from '../lib/site';
 
 const tags = CATEGORIES.filter((c) => allTags.includes(c)).concat(allTags.filter((t) => !CATEGORIES.includes(t as never)));
 const noOf = (id: string) => entries.findIndex((e) => e.id === id) + 1;
@@ -14,7 +14,7 @@ const noOf = (id: string) => entries.findIndex((e) => e.id === id) + 1;
   <header class="page-head">
     <div class="wrap">
       <nav class="crumbs" aria-label="面包屑">
-        <a href="/">首页</a><span class="sep">/</span><span>存档</span>
+        <a href={withBase('/')}>首页</a><span class="sep">/</span><span>存档</span>
       </nav>
       <h1>冷知识<em>存档</em></h1>
       <p class="page-lead">
@@ -46,7 +46,7 @@ const noOf = (id: string) => entries.findIndex((e) => e.id === id) + 1;
       {entriesByDate.map((e) => (
         <a
           class="ecard archive-card"
-          href={`/entry/${e.id}/`}
+          href={withBase(`/entry/${e.id}/`)}
           data-tags={e.tags.join('|')}
           data-search={`${e.short} ${e.answer} ${e.teaser} ${e.tags.join(' ')} ${e.id}`.toLowerCase()}
         >

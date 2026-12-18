@@ -4,7 +4,7 @@ import Blocks from '../../components/Blocks.astro';
 import { entries, entriesByDate, getEntry } from '../../data';
 import type { Entry } from '../../data';
 import { escapeHtml, renderInline, resolveHref } from '../../lib/render';
-import { SITE } from '../../lib/site';
+import { SITE, withBase } from '../../lib/site';
 
 export function getStaticPaths() {
   return entriesByDate.map((entry, i) => ({
@@ -32,7 +32,7 @@ const questionHTML = entry.segments
   .map((seg) => {
     if (!seg.link) return escapeHtml(seg.text);
     const href = resolveHref(seg.link);
-    return href === `/entry/${entry.id}/`
+    return href === withBase(`/entry/${entry.id}/`)
       ? `<span class="kw">${escapeHtml(seg.text)}</span>`
       : `<a class="kw" href="${href}">${escapeHtml(seg.text)}</a>`;
   })
@@ -51,18 +51,18 @@ const archiveNeighbors = { newer: prev, older: next };
     <header class="entry-head">
       <div class="wrap">
         <nav class="crumbs" aria-label="面包屑">
-          <a href="/">首页</a>
+          <a href={withBase('/')}>首页</a>
           <span class="sep">/</span>
-          <a href="/archive/">存档</a>
+          <a href={withBase('/archive/')}>存档</a>
           <span class="sep">/</span>
-          <a href={`/archive/?tag=${encodeURIComponent(entry.tags[0])}`}>{entry.tags[0]}</a>
+          <a href={withBase(`/archive/?tag=${encodeURIComponent(entry.tags[0])}`)}>{entry.tags[0]}</a>
           <span class="sep">/</span>
           <span>词条</span>
         </nav>
 
         <div class="entry-tags">
           {entry.tags.map((t) => (
-            <a class="tag" href={`/archive/?tag=${encodeURIComponent(t)}`}>{t}</a>
+            <a class="tag" href={withBase(`/archive/?tag=${encodeURIComponent(t)}`)}>{t}</a>
           ))}
           <span class="entry-num">NO.{String(no).padStart(2, '0')} · 收录于 {entry.date}</span>
         </div>
@@ -120,7 +120,7 @@ const archiveNeighbors = { newer: prev, older: next };
         <h2 id="rel-title">顺藤摸瓜</h2>
         <div class="related-grid">
           {related.map((r) => (
-            <a class="related-card" href={`/entry/${r.id}/`}>
+            <a class="related-card" href={withBase(`/entry/${r.id}/`)}>
               <span class="r-tag">{r.tags[0]}</span>
               <span class="r-q">{r.short}</span>
             </a>
@@ -131,12 +131,12 @@ const archiveNeighbors = { newer: prev, older: next };
 
     <nav class="pager" aria-label="相邻词条">
       {archiveNeighbors.newer ? (
-        <a href={`/entry/${archiveNeighbors.newer.id}/`}>
+        <a href={withBase(`/entry/${archiveNeighbors.newer.id}/`)}>
           <span class="p-dir">← 更新一条</span>
           <span class="p-title">{archiveNeighbors.newer.short}</span>
         </a>
       ) : prevInList ? (
-        <a href={`/entry/${prevInList.id}/`}>
+        <a href={withBase(`/entry/${prevInList.id}/`)}>
           <span class="p-dir">← 上一条</span>
           <span class="p-title">{prevInList.short}</span>
         </a>
@@ -144,12 +144,12 @@ const archiveNeighbors = { newer: prev, older: next };
         <span class="p-empty"></span>
       )}
       {archiveNeighbors.older ? (
-        <a class="next" href={`/entry/${archiveNeighbors.older.id}/`}>
+        <a class="next" href={withBase(`/entry/${archiveNeighbors.older.id}/`)}>
           <span class="p-dir">更早一条 →</span>
           <span class="p-title">{archiveNeighbors.older.short}</span>
         </a>
       ) : nextInList ? (
-        <a class="next" href={`/entry/${nextInList.id}/`}>
+        <a class="next" href={withBase(`/entry/${nextInList.id}/`)}>
           <span class="p-dir">下一条 →</span>
           <span class="p-title">{nextInList.short}</span>
         </a>

@@ -1,3 +1,15 @@
+/**
+ * 部署子路径：GitHub Pages 项目站点构建时为 '/dst-source-wiki'，本地开发 / 预览为 ''。
+ * 所有站内绝对路径都要经过 withBase()，否则部署到子路径后会 404。
+ */
+export const BASE = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+
+/** 给以 / 开头的站内绝对路径补上部署子路径；片段锚点（#…）等原样返回 */
+export function withBase(path: string): string {
+  if (!path.startsWith('/')) return path;
+  return `${BASE}${path}`;
+}
+
 export const SITE = {
   name: '饥荒冷知录',
   tagline: '从 DST 脚本源码里挖出来的冷知识',
