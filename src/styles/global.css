@@ -272,6 +272,31 @@ p {
   background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
 
+.header-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.gh-link {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+.gh-link:hover,
+.gh-link:focus-visible {
+  color: var(--gold-soft);
+  background: rgba(230, 180, 92, 0.07);
+  border-color: var(--line-strong);
+}
+
 /* ==========================================================================
    首页 Hero
    ========================================================================== */
@@ -1245,6 +1270,11 @@ a.tag:hover {
 }
 .footer-links a:hover {
   color: var(--gold-soft);
+}
+.footer-links a.footer-gh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .footer-ver {
   margin-top: 14px;
@@ -2315,6 +2345,14 @@ a.tag:hover {
   .site-nav a[aria-current='page']::after {
     left: 8px;
     right: 8px;
+  }
+  .header-end {
+    gap: 6px;
+  }
+  .gh-link {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
   }
   .hero {
     padding: 40px 0 40px;

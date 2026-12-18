@@ -20,6 +20,8 @@ export const SITE = {
   /** 解包来源 */
   bundle: 'data/databundles/scripts.zip',
   founded: '2026-12-17',
+  /** GitHub 仓库地址 */
+  repoUrl: 'https://github.com/rationalol/dst-source-wiki',
 } as const;
 
 /** 固定顺序的分类；词条的 tags[0] 即主分类 */

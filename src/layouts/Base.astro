@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import BrandMark from '../components/BrandMark.astro';
+import GitHubIcon from '../components/GitHubIcon.astro';
 import { SITE, withBase } from '../lib/site';
 import { stats } from '../data';
 
@@ -47,11 +48,23 @@ const nav: { key: NonNullable<Props['active']>; label: string; href: string }[] 
             <span class="brand-sub">DST FIELD NOTES</span>
           </span>
         </a>
-        <nav class="site-nav" aria-label="主导航">
-          {nav.map((item) => (
-            <a href={item.href} aria-current={active === item.key ? 'page' : undefined}>{item.label}</a>
-          ))}
-        </nav>
+        <div class="header-end">
+          <nav class="site-nav" aria-label="主导航">
+            {nav.map((item) => (
+              <a href={item.href} aria-current={active === item.key ? 'page' : undefined}>{item.label}</a>
+            ))}
+          </nav>
+          <a
+            class="gh-link"
+            href={SITE.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="在 GitHub 上查看本站源码仓库"
+            title="GitHub 仓库"
+          >
+            <GitHubIcon size={18} />
+          </a>
+        </div>
       </div>
     </header>
 
@@ -78,6 +91,9 @@ const nav: { key: NonNullable<Props['active']>; label: string; href: string }[] 
             <a href={withBase('/archive/')}>存档</a>
             <a href={withBase('/candidates/')}>候选</a>
             <a href={withBase('/about/')}>关于与校对方法</a>
+            <a class="footer-gh" href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">
+              <GitHubIcon size={14} /> GitHub 仓库
+            </a>
           </div>
         </div>
       </div>
