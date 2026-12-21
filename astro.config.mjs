@@ -1,5 +1,4 @@
 import { defineConfig } from 'astro/config';
-import sitemap from '@astrojs/sitemap';
 
 // GitHub Pages 项目站点部署在子路径 /dst-source-wiki/ 下（CI 里 GITHUB_ACTIONS=true）。
 // 本地开发 / 预览保持根路径 http://localhost:4321，站内链接统一经 src/lib/site.ts 的 withBase() 适配。
@@ -15,7 +14,6 @@ export default defineConfig({
   output: 'static',
   compressHTML: true,
   devToolbar: { enabled: false },
-  integrations: [sitemap()],
   // 局域网可访问：监听所有网卡（0.0.0.0），手机 / 同网段设备可用 http://<本机LAN IP>:4321/ 打开
   server: { host: true, port: 4321 },
   preview: { host: true, port: 4321 },
