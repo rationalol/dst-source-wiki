@@ -11,7 +11,7 @@ export function withBase(path: string): string {
 }
 
 export const SITE = {
-  name: '饥荒冷知录',
+  name: "Don't Starve?",
   /** 线上正式地址（GitHub Pages 子路径） */
   url: 'https://rationalol.github.io/dst-source-wiki/',
   tagline: '从 DST 脚本源码里挖出来的冷知识',
@@ -25,7 +25,7 @@ export const SITE = {
   /** GitHub 仓库地址 */
   repoUrl: 'https://github.com/rationalol/dst-source-wiki',
   /** 社交分享图（public/og.png，由 scripts/build-og.mjs 生成，1200×630） */
-  ogImage: { path: '/og.png', width: 1200, height: 630, alt: '饥荒冷知录 —— 从《饥荒：联机版》脚本源码里挖出来的冷知识' },
+  ogImage: { path: '/og.png', width: 1200, height: 630, alt: "Don't Starve? —— 从《饥荒：联机版》脚本源码里挖出来的冷知识" },
 } as const;
 
 /** 站点验证码（可选）：在 GitHub 仓库 Settings → Variables 里配置后自动注入 meta 标签 */

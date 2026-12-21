@@ -41,7 +41,7 @@ const svg = `
 
   <text x="252" y="124" font-family="${FONT}" font-size="30" fill="#e6b45c" letter-spacing="6">DST FIELD NOTES</text>
 
-  <text x="82" y="340" font-family="${FONT}" font-size="118" font-weight="900" fill="#f6efe0">饥荒冷知录</text>
+  <text x="82" y="340" font-family="${FONT}" font-size="118" font-weight="900" fill="#f6efe0">Don&apos;t Starve?</text>
 
   <rect x="88" y="384" width="760" height="2" fill="url(#line)"/>
 

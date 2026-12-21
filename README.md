@@ -1,4 +1,4 @@
-# 饥荒冷知录 · DST-source-wiki
+# Don't Starve? · DST-source-wiki
 
 从《饥荒：联机版》（Don't Starve Together）脚本源码里挖出来的冷知识百科。
 首页模仿百科的「你知道吗？」栏目：每期 6 个带高亮关键词的小问题，可以就地揭晓答案，也可以点进词条详情页查看完整解析与 `file:line` 源码坐标。
